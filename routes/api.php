@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\api\AiController;
+use App\Http\Controllers\api\AppointmentController;
 use App\Http\Controllers\api\HealthController;
+use App\Http\Controllers\api\InquiryController;
 use App\Http\Controllers\api\NotificationsController;
 use App\Http\Controllers\api\ServicesController;
 use App\Http\Controllers\api\SettingsController;
@@ -69,4 +71,26 @@ Route::prefix('v1')->middleware(['auth:sanctum','throttle:10,1'])->group(functio
     Route::patch('services/{service}',[ServicesController::class,'update']);
     Route::delete('services/{service}',[ServicesController::class,'destroy']);
 });
-// view services 
+
+// appointment management
+Route::prefix('v1')->middleware(['throttle:10,1'])->group(function () {
+   Route::post('appointments',[AppointmentController::class,'create']);
+});
+
+Route::prefix('v1')->middleware(['throttle:10,1','auth:sanctum'])->group(function () {
+   Route::get('appointments',[AppointmentController::class,'index']);
+   Route::delete('appointments/{appointment}',[AppointmentController::class,'destroy']);
+
+});
+
+// inquiry management
+Route::prefix('v1')->middleware(['throttle:10,1'])->group(function () {
+   Route::post('inquiry',[InquiryController::class,'create']);
+});
+
+Route::prefix('v1')->middleware(['throttle:10,1','auth:sanctum'])->group(function () {
+   Route::get('inquiry',[InquiryController::class,'index']);
+   Route::delete('appointments/{appointment}',[InquiryController::class,'destroy']);
+   Route::patch('inquiry/{inquiry}',[InquiryController::class,'reply']);
+
+});

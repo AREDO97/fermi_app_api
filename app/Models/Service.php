@@ -20,4 +20,9 @@ class Service extends Model
         'description',
         'is_active'
     ];
+    // appointments
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class);
+    }
 }
