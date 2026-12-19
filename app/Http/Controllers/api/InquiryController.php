@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use App\Services\YoolaSmsService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+use App\Mail\InquiryReply;
+use Illuminate\Support\Facades\Mail;
 
 class InquiryController extends Controller
 {
@@ -17,7 +20,7 @@ class InquiryController extends Controller
 {
     $validated = $request->validate([
         'full_name' => 'required|string|max:45',
-
+        'email'     => 'nullable|email|max:120',
         'phone' => [
             'required',
             'string',
@@ -62,23 +65,27 @@ public function index(Request $request)
     return response()->json($inquiries);
 }
 // reply to inquiry
-    public function reply(Request $request,Inquiry $inquiry,YoolaSmsService $sms)
+    public function reply(Request $request,
+    Inquiry $inquiry,
+    YoolaSmsService $sms,
+    )
     {
       $admin = $request->user();
 
     if ($admin->role !== 'admin' && $admin->role !== 'super_admin') {
         abort(403, 'Unauthorised action');
     }
-    $request->validate([
+    $validated = $request->validate([
         'reply'=>'required|max:100'
     ]);
 
 // Send sms reply to inquiry
     try {
     
-        $firstName = explode(' ', trim($inquiry->full_name))[1];
-
-        $sms->send(
+  $nameParts = explode(' ', trim($inquiry->full_name));
+    $firstName = $nameParts[1] ?? $nameParts[0]; 
+    
+       $sms->send(
             $inquiry->phone,
             "Hello {$firstName}. $request->reply"
         );
@@ -89,7 +96,27 @@ public function index(Request $request)
             'error' => $e->getMessage()
         ]);
     }
+ 
     
+     $nameParts = explode(' ', trim($inquiry->full_name));
+    $firstName = $nameParts[1] ?? $nameParts[0]; 
 
+    // Send email reply
+    try {
+        Mail::to($inquiry->email)->send(
+            new InquiryReply($inquiry, $validated['reply'], $firstName)
+        );
+    } catch (\Throwable $e) {
+        Log::error('Inquiry email reply failed', [
+            'inquiry_id' => $inquiry->id,
+            'error'      => $e->getMessage(),
+        ]);
     }
+
+    return response()->json([
+        'message'    => 'Reply processed.',
+    ]);
+}
+
+    
 }

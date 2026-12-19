@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('inquiries', function (Blueprint $table) {
             $table->id();
             $table->string('full_name');
-            $table->string('email')->nullable();
+            $table->string('email');
             $table->string('phone');
             $table->text('subject');
             $table->text('message')->nullable();
