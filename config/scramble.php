@@ -74,7 +74,7 @@ return [
      */
     'servers' => [
         'Local (Development)' => 'http://127.0.0.1:8000/api',
-        'Render (Production)' => 'https://fermi.onrender.com/api',
+        'Render (Production)' => 'https://fermi-app-api.onrender.com/api',
     ],
 
     'enum_cases_description_strategy' => 'description',
