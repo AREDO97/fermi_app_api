@@ -62,7 +62,7 @@ Route::prefix('v1')->middleware(['auth:sanctum','role:admin,super_admin','verifi
 });
 
 // ai route
-Route::post('/ai/chat',[AiController::class,'chat']);
+Route::post('v1/ai/chat',[AiController::class,'chat']);
 
 // services management
 Route::get('v1/services',[ServicesController::class,'index']);
