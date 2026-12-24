@@ -58,7 +58,7 @@ public function softDelete(Request $request,User $user)
 {
     // check user role
     $admin = $request->user();
-    if($admin->role !== 'admin' && $admin->role !== 'super_admin')
+    if($admin->role !== 'super_admin')
         {
             abort(403,'Unauthorised action');
         }
@@ -87,11 +87,11 @@ public function unsuspend(Request $request,User $user)
 {
 
     $admin=$request->user();
-    if($admin->role !== 'admin' && $admin->role !== 'super_admin'){
+    if($admin->role !== 'super_admin'){
         abort(403,'Unauthorised action');
     }
     $user->update([
-        'status'=>'active'
+        'is_active'=>true
     ]);
 
    // log action
@@ -111,36 +111,6 @@ public function unsuspend(Request $request,User $user)
 
 }
 
-
-
-// change role to admin
-public function makeAdmin(Request $request,User $user)
-{
-    $admin=$request->user();
-    if($admin->role !== 'admin' && $admin->role !== 'super_admin'){
-        abort(403,'Unauthorised action');
-    }
-    $user->update([
-        'role'=>'admin'
-    ]); 
-    // get new user role
-    $role=$user->role;
-     
-           // log action
-     $logs = AuditLog::logAction(
-        $request,
-        $user->id,
-        'Admin Creation',
-         [
-        'message' => 'User role promoted to Admin',
-    ]
-    );
-
-    return [
-        'message'=>'user role updated to admin',
-        'role'   =>$role
-    ];
-}
 // demote role to user
 
 public function demoteAdmin(Request $request,User $user)
@@ -152,7 +122,6 @@ public function demoteAdmin(Request $request,User $user)
     $user->update([
         'role'=>'user'
     ]); 
-
 
     $role=$user->role;
 
@@ -176,6 +145,8 @@ public function demoteAdmin(Request $request,User $user)
 // user activity
     public function userActivity(Request $request)
     {
+
+
         $user=$request->user();
         $logs=$user->logs;
         // response
@@ -184,4 +155,45 @@ public function demoteAdmin(Request $request,User $user)
             'logs'=>$logs
         ]);
     }
+
+      // create user
+public function register(Request $request)
+{
+      $admin=$request->user();
+    if($admin->role !== 'super_admin'){
+        abort(403,'Unauthorised');
+    }
+    //  Validation
+    $request->validate([
+        'name'     => ['required', 'string', 'max:255'],
+        'email'    => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+        'password' => ['required', 'min:6'], 
+        'phone'    => ['required', 'string', 'max:15'],
+    ]);
+
+    // Insert User into db
+    $user = User::create([
+        'name'     => $request->name,
+        'email'    => strtolower(trim($request->email)),
+        'password' => Hash::make($request->password),
+        'role'     =>'admin'
+    ]);
+
+     $logs = AuditLog::logAction(
+        $request,
+        $admin->id,
+        'Account Creation',
+         [
+        'message' => $admin->name.' created a new account ',
+        'name'    => $user->name,
+        'email'   => $user->email,
+    ]
+    );
+    // response
+    return response()->json([
+        'message' => 'Account created successfully',
+        'user'    => $user,
+        'logs'    =>$logs,
+    ], 201);
+}
 }
