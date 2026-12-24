@@ -31,7 +31,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'role:admin,super_admin'])->gro
     Route::get('users/{user}',[UserController::class,'oneUser']);
     Route::patch('users/update/{user}',[UserController::class,'update']);
     Route::patch('users/suspend/{user}', [UserController::class, 'softDelete']);
-    Route::patch('users/create_admin/{user}', [UserController::class, 'makeAdmin']);
+    Route::post('users/create_admin', [UserController::class, 'register']);
     Route::patch('users/demote_admin/{user}', [UserController::class, 'demoteAdmin']);
     Route::patch('users/unsuspend/{user}', [UserController::class, 'unsuspend']);
 });

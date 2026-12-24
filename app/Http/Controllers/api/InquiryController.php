@@ -54,13 +54,7 @@ public function index(Request $request)
 
     $page = $request->integer('page', 1);
 
-    $inquiries = Cache::remember(
-        "admin:inquiries:page:{$page}",
-        now()->addMinutes(5),
-        function () {
-            return Inquiry::latest()->paginate(10);
-        }
-    );
+    $inquiries = Inquiry::latest()->paginate(10);
 
     return response()->json($inquiries);
 }

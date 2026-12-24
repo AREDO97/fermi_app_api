@@ -60,8 +60,7 @@ class AppointmentController extends Controller
         'appointment' => $appointment
     ], 201);
 }
-        // view appointments
-      // View appointments
+    // View appointments
 public function index(Request $request)
 {
     $admin = $request->user();
@@ -70,22 +69,17 @@ public function index(Request $request)
         abort(403, 'Unauthorised action');
     }
 
-    $page = $request->integer('page', 1);
+    $appointments = Appointment::with('service')
+    ->latest()
+    ->paginate(10);
 
-    $appointments = Cache::remember(
-        "admin:appointments:page:{$page}",
-        now()->addMinutes(5),
-        function () {
-            return Appointment::latest()->paginate(10);
-        }
-    );
-
-    return response()->json($appointments);
+return response()->json($appointments);        
+    return response()->json($appointments->load('service'));
 }
         // delete appointment
         public function destroy(Request $request, Appointment $appointment)
         {
-                  $admin = $request->user();
+         $admin = $request->user();
 
     if ($admin->role !== 'admin' && $admin->role !== 'super_admin') {
         abort(403, 'Unauthorised action');
